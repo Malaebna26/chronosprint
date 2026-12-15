@@ -153,3 +153,42 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);cursor:poin
 /* شعار ChronoSprint */
 .logo-img{width:46px;height:46px;border-radius:14px;background:#fff;object-fit:contain;padding:3px;flex:0 0 auto;box-shadow:0 2px 8px #0a1f4d55}
 .logo-img.big{width:96px;height:96px;border-radius:22px;padding:6px;margin:0 auto 6px;display:block}
+
+/* ===== التوافق مع الهواتف ===== */
+html,body{overflow-x:hidden;max-width:100%}
+img,table{max-width:100%}
+/* شريط الحالة: لا يتداخل المحتوى مع ساعة الهاتف وأيقوناته */
+.topbar{padding-top:max(14px,env(safe-area-inset-top))}
+.screen.lock{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#race .topbar{flex-wrap:wrap;row-gap:8px}
+#race .topbar .grow{min-width:140px}
+#race .topbar .select{padding:6px 8px}
+.clock{font-size:clamp(52px,16vw,84px)}
+.race-grid{padding:10px;gap:10px}
+.panel{padding:12px}
+.section{margin:12px 10px;padding:14px}
+.hero{margin:12px 10px 4px;padding:18px}
+h1{font-size:clamp(20px,6vw,26px)}
+.brand small{font-size:11.5px}
+.brand b{font-size:17px}
+.btn{max-width:100%}
+.btn.big{font-size:17px;padding:14px 12px}
+.row{gap:6px}
+.table-wrap{max-width:100%}
+th,td{padding:8px 6px;font-size:13px}
+td.nm{min-width:130px}
+@media (max-width:420px){
+  .topbar{padding-left:12px;padding-right:12px}
+  .logo-img{width:40px;height:40px}
+  .section .row .btn,.panel .row .btn{flex:1 1 auto}
+  .hist-item .row .btn{flex:1}
+  .arr{gap:8px}
+  .arr img,.arr .noimg{width:64px;height:48px}
+  .arr b{font-size:17px}
+  .cam{aspect-ratio:4/3}
+  .slider{font-size:12px}
+}
+@media (max-width:340px){
+  .clock{font-size:46px}
+  th,td{font-size:12px;padding:6px 4px}
+}
