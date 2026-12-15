@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" alt="ChronoSprint" width="220" /></p>
+
 # ChronoSprint — وثيقة تعريفية للشركاء والمؤسسات
 
 ## المشكلة

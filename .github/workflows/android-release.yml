@@ -96,8 +96,8 @@ jobs:
       - name: الأيقونات وشاشة الإطلاق
         run: |
           npx @capacitor/assets generate --android \
-            --iconBackgroundColor '#0a1f4d' --iconBackgroundColorDark '#0a1f4d' \
-            --splashBackgroundColor '#0a1f4d' --splashBackgroundColorDark '#0a1f4d'
+            --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' \
+            --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#ffffff'
 
       - name: تطبيق إعدادات ChronoSprint على مشروع أندرويد
         env:

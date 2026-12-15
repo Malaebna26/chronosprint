@@ -149,3 +149,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);cursor:poin
 .pin{width:100%;font-size:26px;letter-spacing:10px;text-align:center;padding:14px;border-radius:16px;border:0;margin:18px 0;direction:ltr}
 .lock-msg{min-height:22px;color:#fecaca;font-weight:700}
 .btn.link{background:none;color:#fde68a;text-decoration:underline;margin-top:6px}
+
+/* شعار ChronoSprint */
+.logo-img{width:46px;height:46px;border-radius:14px;background:#fff;object-fit:contain;padding:3px;flex:0 0 auto;box-shadow:0 2px 8px #0a1f4d55}
+.logo-img.big{width:96px;height:96px;border-radius:22px;padding:6px;margin:0 auto 6px;display:block}

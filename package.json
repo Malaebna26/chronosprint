@@ -4,7 +4,7 @@
   "private": true,
   "description": "ChronoSprint - مؤقت السباق للتربية البدنية (Android via Capacitor)",
   "scripts": {
-    "test:web": "node tests/parser.test.js && node tests/security.test.js && node tests/vault.test.js",
+    "test:web": "node tests/parser.test.js && node tests/security.test.js && node tests/vault.test.js && node tests/voice.test.js",
     "test:server": "python3 -m unittest server.tests.test_api",
     "test": "npm run test:web && npm run test:server",
     "prepare:vendor": "node scripts/vendor.js",
