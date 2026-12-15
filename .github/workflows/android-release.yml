@@ -48,6 +48,7 @@ jobs:
           else
             # مفتاح تجريبي عشوائي يُحذف مع خادم البناء: صالح للتجربة فقط وليس للنشر
             PW=$(openssl rand -base64 36 | tr -dc 'A-Za-z0-9' | head -c 32)
+            echo "::add-mask::$PW"
             keytool -genkeypair -alias test -keyalg RSA -keysize 2048 -validity 3650 \
               -keystore "$RUNNER_TEMP/test.jks" -storepass "$PW" -keypass "$PW" \
               -dname "CN=ChronoSprint TEST, O=ChronoSprint, C=DZ" -noprompt
@@ -62,7 +63,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
       # Capacitor 7 يحتاج JDK 21
       - uses: actions/setup-java@v4
