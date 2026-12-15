@@ -1,0 +1,18 @@
+node_modules/
+www/vendor/
+android/
+*.log
+.DS_Store
+
+# أسرار التوقيع: لا تُرفع أبدا
+*.jks
+*.keystore
+keystore/
+keystore.properties
+android/keystore/
+android/keystore.properties
+
+# ملفات بايثون المؤقتة
+__pycache__/
+*.pyc
+*.db
