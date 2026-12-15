@@ -2,13 +2,13 @@
  * VoiceCommander: الأوامر الصوتية للانطلاق.
  *  - داخل التطبيق المثبت (Android): إضافة @capacitor-community/speech-recognition (تعمل دون متصفح)
  *  - داخل المتصفح: Web Speech API (Chrome/Edge)
- * الأوامر: Avant (على علاماتكم) · Prêt (جاهز) · Partez (انطلق)
+ * الأوامر: Avant / À vos marques (على علاماتكم) · Prêt (جاهز) · Partez / Partie (انطلق)
  */
 const VoiceCommander = (() => {
   const CMD = [
-    { id: 'set',   re: /avant|marque|علامات|استعدوا/i },
-    { id: 'ready', re: /pr[eéê]t\b|pr[eé]t|جاهز/i },
-    { id: 'go',    re: /partez|parte[sz]|انطلق|انطلاق/i },
+    { id: 'set',   re: /avant|marques?|à vos|a vos|علامات|استعدوا/i },
+    { id: 'ready', re: /pr[eéê]t|جاهز/i },
+    { id: 'go',    re: /partez|partie|parte[sz]|انطلق|انطلاق/i },
   ];
   const st = { on: false, rec: null, native: false, lastGo: -1e9, lang: 'fr-FR' };
   const api = { onCommand: () => {}, onState: () => {}, onError: () => {} };

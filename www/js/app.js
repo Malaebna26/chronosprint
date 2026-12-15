@@ -191,6 +191,26 @@
     renderRace();
     setStatus('جاهز');
     $('clock').textContent = '0.00';
+    autoStartSensors();
+  }
+
+  // يشغّل الأوامر الصوتية والكاميرا تلقائيا عند دخول القسم.
+  // يُستدعى من نقرة المستخدم على القسم، لذلك يُسمح للمتصفح بطلب الإذن.
+  async function autoStartSensors() {
+    if (!VoiceCommander.isOn()) {
+      try { await VoiceCommander.start(settings.lang); }
+      catch (e) { $('voiceState').textContent = '⚠ ' + e.message; }
+    }
+    if (!FinishCamera.isRunning()) {
+      try {
+        await FinishCamera.start($('video'));
+        $('btnCam').textContent = '📷 إيقاف الكاميرا';
+        $('camMsg').style.display = 'none';
+      } catch (e) {
+        $('camMsg').textContent = e.message;
+        $('camMsg').style.display = 'flex';
+      }
+    }
   }
   function leaveRace() {
     stopRace();
