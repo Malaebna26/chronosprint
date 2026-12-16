@@ -32,6 +32,18 @@ assert.strictEqual(first('Partie'), 'go');
 assert.strictEqual(first('Partez'), 'go');
 assert.strictEqual(first('bonjour tout le monde'), undefined);
 
+// الأوامر العربية بكل صور الكتابة التي يعيدها محرك التعرف
+assert.strictEqual(first('انطلق'), 'go');
+assert.strictEqual(first('إنطلق'), 'go');
+assert.strictEqual(first('أنطلق'), 'go');
+assert.strictEqual(first('انطلاق'), 'go');
+assert.strictEqual(first('إنطلاق'), 'go');
+assert.strictEqual(first('إنطلاقاً'), 'go');
+assert.strictEqual(first('إِنْطَلِقْ'), 'go', 'الحركات يجب أن تُتجاهل');
+assert.strictEqual(first('يلا انطلقوا'), 'go');
+assert.strictEqual(first('جاهز'), 'ready');
+assert.strictEqual(first('على علاماتكم'), 'set');
+
 // منع تكرار الانطلاق: إشارتان متتاليتان تعطيان انطلاقا واحدا فقط
 {
   const VC = fresh();

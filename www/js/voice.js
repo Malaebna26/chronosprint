@@ -17,8 +17,17 @@ const VoiceCommander = (() => {
   const plugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+  // توحيد الكتابة العربية قبل المطابقة: محارف الهمزة (إ أ آ) تُكتب ا، وتُحذف الحركات والتطويل،
+  // لأن محرك التعرف يكتب "إنطلاق" و"أنطلق" و"انطلاقاً" بصور مختلفة
+  function normalize(text) {
+    return String(text || '')
+      .replace(/[ً-ٰٟـ]/g, '')
+      .replace(/[إأآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي');
+  }
+
   function handle(text) {
-    const t = String(text || '');
+    const t = normalize(text);
     for (const c of CMD) {
       if (!c.re.test(t)) continue;
       if (c.id === 'go') {
