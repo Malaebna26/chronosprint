@@ -228,13 +228,48 @@
     return true;
   }
 
-  function printHtml(rec) {
-    const rows = rec.results.map(r => `<tr><td>${r.rank}</td><td>${r.num}</td><td>${esc(r.name)}</td>
-      <td>${esc(r.gender)}</td><td>${esc(r.birth)}</td><td>${r.time.toFixed(2)}</td></tr>`).join('');
-    return `<h1>نتائج سباق ${rec.distance} م — ${esc(rec.className)}</h1>
-      <p>التاريخ: ${new Date(rec.date).toLocaleDateString('fr-FR')}</p>
+  // صفوف التقرير: التلاميذ الذين لهم زمن فقط، مرتبين حسب الزمن، وكل صف يحمل اسم التلميذ وزمنه
+  function reportRows() {
+    const cls = classes[session.ci], rk = ranks();
+    return cls.students
+      .map((s, si) => ({ s, t: session.times[si] ?? null, rank: rk[si] ?? null, inHeat: !!session.inHeat[si] }))
+      .filter(x => x.t != null)
+      .sort((a, b) => a.t - b.t);
+  }
+
+  function printHtml() {
+    const cls = classes[session.ci];
+    const rows = reportRows().map(x => `<tr><td>${x.rank}</td><td>${esc(x.s.num)}</td>
+      <td>${esc(x.s.name)}${x.s.repeat ? ' (معيد)' : ''}</td><td>${esc(x.s.gender)}</td>
+      <td>${esc(x.s.birth)}</td><td>${x.t.toFixed(2)}</td></tr>`).join('');
+    return `<h1>نتائج سباق ${session.distance} م — ${esc(cls.name)}</h1>
+      <p>التاريخ: ${new Date().toLocaleDateString('fr-FR')}</p>
       <table><thead><tr><th>الترتيب</th><th>الرقم</th><th>اللقب و الاسم</th><th>الجنس</th><th>الميلاد</th><th>الزمن (ث)</th></tr></thead>
       <tbody>${rows}</tbody></table>`;
+  }
+
+  // مستند HTML كامل يُحفظ ويُشارك على الهاتف (يُفتح في المتصفح ويُطبع منه)
+  function reportDocument() {
+    return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>نتائج السباق</title>
+      <style>
+        body{font-family:Arial,sans-serif;margin:18px;color:#000}
+        h1{font-size:20px;margin:0 0 6px}
+        table{width:100%;border-collapse:collapse}
+        th,td{border:1px solid #444;padding:6px;font-size:13px;text-align:right}
+        th{background:#eee}
+        @media print{@page{size:A4;margin:12mm}}
+      </style></head><body>${printHtml()}</body></html>`;
+  }
+
+  // على الهاتف: window.print() لا يعمل داخل التطبيق، فنحفظ التقرير ونشاركه
+  async function shareReport() {
+    const P = window.Capacitor.Plugins;
+    const d = new Date().toISOString().slice(0, 10);
+    const filename = `chronosprint_${session.distance}m_${d}.html`;
+    const r = await P.Filesystem.writeFile({ path: filename, data: reportDocument(), directory: 'CACHE', encoding: 'utf8', recursive: true });
+    await P.Share.share({ title: filename, url: r.uri, dialogTitle: 'مشاركة التقرير' });
   }
 
   function ranks() {
@@ -479,11 +514,17 @@
       saveSession(); renderRace();
     };
     $('filter').onchange = e => { session.filter = e.target.value; saveSession(); renderRace(); };
-    $('btnPrint').onclick = () => {
-      const rec = buildRecord();
-      if (!rec.results.length) return toast('لا توجد نتائج للطباعة بعد');
-      $('printArea').innerHTML = printHtml(rec);
-      window.print();
+    $('btnPrint').onclick = async () => {
+      if (!Object.keys(session.times).length) return toast('لا توجد أزمنة للطباعة بعد');
+      try {
+        const cap = window.Capacitor;
+        if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins.Filesystem && cap.Plugins.Share) {
+          await shareReport();
+        } else {
+          $('printArea').innerHTML = printHtml();
+          window.print();
+        }
+      } catch (e) { await askAlert('تعذر تحضير التقرير: ' + (e.message || e)); }
     };
     $('btnClearArr').onclick = () => { session.arrivals = []; session.selected = null; saveSession(); renderArrivals(); };
     $('btnReset').onclick = async () => {
