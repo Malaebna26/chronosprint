@@ -196,3 +196,7 @@ td.nm{min-width:130px}
 /* إشارة الانطلاق المسجلة */
 .cue-box{display:grid;gap:8px;margin:10px 0;padding:10px;border:1px dashed var(--line, #c9d6f2);border-radius:14px}
 .cue-box .row{margin:0}
+
+.cue-editor{display:grid;gap:8px}
+.cue-editor[hidden]{display:none}
+.cue-editor audio{width:100%}

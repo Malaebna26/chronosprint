@@ -135,6 +135,19 @@
             <button id="btnCuePlay" class="btn ghost-d" disabled>🔊 تجربة الإشارة</button>
             <button id="btnCueDel" class="btn ghost-d" disabled>🗑 حذف</button>
           </div>
+          <div class="row">
+            <button id="btnCueUpload" class="btn ghost-d">📂 رفع ملف صوتي</button>
+          </div>
+          <input id="cueFile" type="file" accept="audio/*" hidden>
+          <div id="cueEditor" class="cue-editor" hidden>
+            <audio id="cueAudio" controls preload="auto"></audio>
+            <div class="row">
+              <button id="btnCueSetMark" class="btn ghost-d">📍 Partez الآن</button>
+              <button id="btnCueSave" class="btn go">💾 حفظ الإشارة</button>
+              <button id="btnCueCancel" class="btn ghost-d">إلغاء</button>
+            </div>
+            <div class="muted small">شغّل الملف، واضغط "Partez الآن" لحظة سماع كلمة Partez</div>
+          </div>
           <div id="cueState" class="muted small">لا توجد إشارة مسجلة مسبقا</div>
         </div>
 

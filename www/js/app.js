@@ -384,6 +384,13 @@
   }
   function cueStop() { cueBusy = false; StartCue.stop(); }
   let cueTimer = null, cueVoiceWas = false;
+  let cueDraft = null, cueDraftUrl = null;
+  function closeCueDraft() {
+    cueDraft = null;
+    $('cueAudio').pause(); $('cueAudio').removeAttribute('src');
+    if (cueDraftUrl) { URL.revokeObjectURL(cueDraftUrl); cueDraftUrl = null; }
+    $('cueEditor').hidden = true;
+  }
   async function toggleCueRecording() {
     if (StartCue.isRecording()) {
       clearTimeout(cueTimer);
@@ -405,7 +412,7 @@
       await StartCue.startRecording();
     } catch (e) {
       cueVoiceWas = false;
-      await askAlert('تعذر بدء التسجيل: ' + (e.message || e));
+      await askAlert('تعذر بدء التسجيل: ' + (e.name ? e.name + ' - ' : '') + (e.message || e));
       return;
     }
     $('btnCueRec').textContent = '⏹ إنهاء التسجيل';
@@ -511,6 +518,37 @@
     };
     $('btnGo').onclick = beginRace;
     $('btnCueRec').onclick = () => toggleCueRecording();
+    $('btnCueUpload').onclick = () => $('cueFile').click();
+    $('cueFile').onchange = e => {
+      const f = e.target.files[0]; e.target.value = '';
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024) return askAlert('الملف كبير (أكثر من 2 ميغابايت). استعمل مقطعا قصيرا للإشارة.');
+      const fr = new FileReader();
+      fr.onload = () => {
+        cueDraft = { data: fr.result, mime: f.type || 'audio/mpeg', marker: null };
+        if (cueDraftUrl) URL.revokeObjectURL(cueDraftUrl);
+        cueDraftUrl = URL.createObjectURL(f);
+        $('cueAudio').src = cueDraftUrl;
+        $('cueEditor').hidden = false;
+        $('cueState').textContent = 'حدد نقطة Partez من الملف ثم احفظ';
+      };
+      fr.onerror = () => askAlert('تعذر قراءة الملف الصوتي');
+      fr.readAsDataURL(f);
+    };
+    $('btnCueSetMark').onclick = () => {
+      if (!cueDraft) return;
+      cueDraft.marker = $('cueAudio').currentTime;
+      $('cueState').textContent = `📍 نقطة Partez: ${cueDraft.marker.toFixed(2)} ث · اضغط حفظ`;
+    };
+    $('btnCueSave').onclick = () => {
+      if (!cueDraft) return;
+      if (cueDraft.marker == null) return toast('شغّل الملف واضغط "Partez الآن" أولا');
+      put('cs.startcue', cueDraft);
+      closeCueDraft();
+      toast('تم حفظ الإشارة ✔');
+      refreshCue();
+    };
+    $('btnCueCancel').onclick = () => { closeCueDraft(); refreshCue(); };
     $('btnCueMark').onclick = () => { StartCue.markPartez(); toast('تم تحديد Partez ✔', 1200); refreshCue(); $('cueState').textContent = '📍 حُددت علامة Partez · اضغط إنهاء التسجيل'; };
     $('btnCuePlay').onclick = () => {
       const c = getCue();
