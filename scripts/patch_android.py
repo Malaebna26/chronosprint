@@ -29,6 +29,14 @@ def patch_manifest(xml_text):
         if perm not in xml_text:
             xml_text = xml_text.replace(
                 "<application", f'<uses-permission android:name="{perm}" />\n    <application', 1)
+    # أندرويد 11+ يخفي خدمات الكلام ما لم تُعلن صراحة، وإلا يُعاد أن التعرف غير متوفر
+    if "android.speech.RecognitionService" not in xml_text:
+        queries = ('<queries>\n'
+                   '        <intent>\n'
+                   '            <action android:name="android.speech.RecognitionService" />\n'
+                   '        </intent>\n'
+                   '    </queries>\n    ')
+        xml_text = xml_text.replace("<application", queries + "<application", 1)
     ET.fromstring(xml_text)  # يفشل هنا إن كان XML غير صالح
     return xml_text
 

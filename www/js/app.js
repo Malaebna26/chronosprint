@@ -214,7 +214,6 @@
   }
   function leaveRace() {
     stopRace();
-    VoiceCommander.stop();
     FinishCamera.stop();
     $('btnCam').textContent = '📷 تشغيل الكاميرا';
     $('camMsg').style.display = 'flex';
@@ -431,9 +430,10 @@
       $('btnVoice').textContent = on ? '🎙 إيقاف الصوت' : '🎙 تشغيل الصوت';
       $('voiceState').textContent = on ? 'الأوامر الصوتية تعمل: Avant · Prêt · Partez' : 'الأوامر الصوتية متوقفة';
     };
-    VoiceCommander.onError = msg => { $('voiceState').textContent = '⚠ ' + msg; };
+    VoiceCommander.onError = msg => { $('voiceState').textContent = '⚠ ' + msg; toast(msg, 4500); };
     VoiceCommander.onCommand = cmd => {
       if (cmd === 'go') {
+        if (!$('race').classList.contains('active') || !session) return;
         if (!race.running && performance.now() - race.lastStop > 4000) { startRace(); $('voiceState').textContent = '🏁 انطلاق بالأمر الصوتي'; }
       } else if (!race.running) {
         setStatus(cmd === 'set' ? '⏳ على علاماتكم' : '✅ جاهز', 'idle');
@@ -515,6 +515,7 @@
 
   /* ---------- القفل والتشفير ---------- */
   function startApp() {
+    startVoiceAlways();
     $('lineX').value = settings.lineX; $('lineMark').style.left = settings.lineX + '%';
     FinishCamera.setLine(settings.lineX);
     $('sens').value = settings.sens; FinishCamera.setSensitivity(settings.sens);
@@ -524,6 +525,14 @@
     refreshLockControls();
     renderHome();
     show('home');
+  }
+  // الاستماع الصوتي مستمر منذ فتح التطبيق، ويتوقف فقط عند القفل أو الإيقاف اليدوي
+  function startVoiceAlways() {
+    if (VoiceCommander.isOn()) return;
+    VoiceCommander.start(settings.lang).catch(e => {
+      $('voiceState').textContent = '⚠ ' + e.message;
+      toast(e.message, 4500);
+    });
   }
   function refreshLockControls() {
     $('btnLockToggle').textContent = Store.encrypted ? '🔓 إلغاء القفل' : '🔒 تفعيل القفل بالرمز';

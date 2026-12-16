@@ -39,6 +39,11 @@ class ManifestTests(unittest.TestCase):
         self.assertIn("android.permission.CAMERA", out)
         self.assertIn("android.permission.RECORD_AUDIO", out)
 
+    def test_speech_service_visible_on_android_11_plus(self):
+        out = patch_manifest(TEMPLATE)
+        self.assertIn("android.speech.RecognitionService", out)
+        ET.fromstring(out)
+
     def test_idempotent(self):
         once = patch_manifest(TEMPLATE)
         twice = patch_manifest(once)
