@@ -94,6 +94,7 @@
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
   }
   let AC = null;
+  let cueBusy = false;   // تشغيل إشارة الانطلاق جارٍ (يمنع التكرار وأوامر الصوت)
   function beep(f = 880, ms = 180) {
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
@@ -213,7 +214,7 @@
     }
   }
   function leaveRace() {
-    stopRace();
+    stopRace(); cueStop();
     FinishCamera.stop();
     $('btnCam').textContent = '📷 تشغيل الكاميرا';
     $('camMsg').style.display = 'flex';
@@ -306,6 +307,7 @@
         <td class="acts">${athPhoto.has(si) ? `<a href="${athPhoto.get(si)}" target="_blank">📷</a>` : ''}<button class="x" title="مسح الزمن">✖</button></td>`;
       tb.appendChild(tr);
     });
+    refreshCue();
     const inHeat = Object.values(session.inHeat).filter(Boolean).length;
     $('countInfo').textContent = `(${inHeat} في الجولة · ${Object.keys(session.times).length} مسجّل)`;
     renderArrivals();
@@ -351,6 +353,68 @@
     $('btnGo').disabled = true; $('btnStop').disabled = false;
     tick(); renderArrivals();
   }
+  /* ---------- إشارة الانطلاق المسجلة مسبقا ---------- */
+  const getCue = () => load('cs.startcue', null);
+  function refreshCue() {
+    const c = getCue();
+    $('cueState').textContent = c
+      ? `✔ إشارة محفوظة · العداد يبدأ عند Partez: ${c.marker.toFixed(2)} ث`
+      : 'لا توجد إشارة مسجلة مسبقا';
+    $('btnCuePlay').disabled = !c; $('btnCueDel').disabled = !c;
+  }
+  function startBlockReason() {
+    if (!session) return 'اختر قسما أولا';
+    if (!Object.values(session.inHeat).some(Boolean)) return 'حدد التلاميذ المشاركين (✔)';
+    return null;
+  }
+  // زر انطلاق والأمر الصوتي: تشغيل الإشارة المسجلة إن وُجدت، ثم العداد عند Partez
+  function beginRace() {
+    if (race.running || cueBusy) return;
+    const why = startBlockReason();
+    if (why) return toast(why);
+    const c = getCue();
+    if (!c) return startRace();
+    cueBusy = true;
+    setStatus('🔊 الإشارة تعمل...', 'idle');
+    StartCue.play(c, () => { cueBusy = false; startRace(); })
+      .catch(err => {
+        cueBusy = false; setStatus('جاهز', 'idle');
+        askAlert('تعذر تشغيل الإشارة: ' + (err.message || err));
+      });
+  }
+  function cueStop() { cueBusy = false; StartCue.stop(); }
+  let cueTimer = null, cueVoiceWas = false;
+  async function toggleCueRecording() {
+    if (StartCue.isRecording()) {
+      clearTimeout(cueTimer);
+      try {
+        const cue = await StartCue.stopRecording();
+        put('cs.startcue', cue);
+        toast('تم حفظ الإشارة ✔');
+      } catch (e) { await askAlert(e.message || String(e)); }
+      $('btnCueRec').textContent = '⏺ تسجيل الإشارة';
+      $('btnCueMark').hidden = true;
+      refreshCue();
+      if (cueVoiceWas) { cueVoiceWas = false; VoiceCommander.start(settings.lang).catch(() => {}); }
+      return;
+    }
+    // الميكروفون يُستعمل للتسجيل: نوقف الأوامر الصوتية مؤقتا
+    cueVoiceWas = VoiceCommander.isOn();
+    if (cueVoiceWas) await VoiceCommander.stop();
+    try {
+      await StartCue.startRecording();
+    } catch (e) {
+      cueVoiceWas = false;
+      await askAlert('تعذر بدء التسجيل: ' + (e.message || e));
+      return;
+    }
+    $('btnCueRec').textContent = '⏹ إنهاء التسجيل';
+    $('btnCueMark').hidden = false;
+    $('cueState').textContent = 'قل: Avant mark · Prêt · Partez، واضغط "Partez الآن" عند كلمة Partez';
+    // حد أقصى للتسجيل حتى لا يكبر الملف
+    cueTimer = setTimeout(() => { if (StartCue.isRecording()) toggleCueRecording(); }, StartCue.MAX_MS);
+  }
+
   function tick() {
     if (!race.running) return;
     $('clock').textContent = ((performance.now() - race.start) / 1000).toFixed(2);
@@ -445,7 +509,18 @@
       settings.distance = +e.target.value; saveSettings();
       if (session) { session.distance = settings.distance; saveSession(); }
     };
-    $('btnGo').onclick = startRace;
+    $('btnGo').onclick = beginRace;
+    $('btnCueRec').onclick = () => toggleCueRecording();
+    $('btnCueMark').onclick = () => { StartCue.markPartez(); toast('تم تحديد Partez ✔', 1200); refreshCue(); $('cueState').textContent = '📍 حُددت علامة Partez · اضغط إنهاء التسجيل'; };
+    $('btnCuePlay').onclick = () => {
+      const c = getCue();
+      if (!c) return;
+      StartCue.play(c, null).catch(err => askAlert('تعذر تشغيل الإشارة: ' + (err.message || err)));
+    };
+    $('btnCueDel').onclick = async () => {
+      if (!(await askConfirm('حذف الإشارة المسجلة؟'))) return;
+      put('cs.startcue', null); refreshCue();
+    };
     $('btnStop').onclick = stopRace;
     $('btnManual').onclick = () => {
       if (!race.running) return toast('ابدأ السباق أولا');
@@ -469,7 +544,8 @@
     VoiceCommander.onCommand = cmd => {
       if (cmd === 'go') {
         if (!$('race').classList.contains('active') || !session) return;
-        if (!race.running && performance.now() - race.lastStop > 4000) { startRace(); $('voiceState').textContent = '🏁 انطلاق بالأمر الصوتي'; }
+        if (cueBusy) return;
+        if (!race.running && performance.now() - race.lastStop > 4000) { beginRace(); $('voiceState').textContent = '🏁 انطلاق بالأمر الصوتي'; }
       } else if (!race.running) {
         setStatus(cmd === 'set' ? '⏳ على علاماتكم' : '✅ جاهز', 'idle');
       }
@@ -541,7 +617,7 @@
     document.addEventListener('keydown', e => {
       if (e.target.closest && e.target.closest('input,select,textarea')) return;
       if (!$('race').classList.contains('active')) return;
-      if (e.key === 'Enter') startRace();
+      if (e.key === 'Enter') beginRace();
       else if (e.key === 'Escape') stopRace();
       else if (e.key === 'f' || e.key === 'F') $('btnManual').click();
     });
@@ -598,7 +674,7 @@
   }
   function lockApp() {
     if (!Store.encrypted || !Store.key) return;
-    stopRace(); VoiceCommander.stop(); FinishCamera.stop();
+    stopRace(); cueStop(); VoiceCommander.stop(); FinishCamera.stop();
     Store.key = null; Store.mem = {};
     classes = []; races = []; session = null; settings = { ...DEFAULT_SETTINGS };
     arrPhoto.clear(); athPhoto.clear();

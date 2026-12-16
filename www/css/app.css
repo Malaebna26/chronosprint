@@ -192,3 +192,7 @@ td.nm{min-width:130px}
   .clock{font-size:46px}
   th,td{font-size:12px;padding:6px 4px}
 }
+
+/* إشارة الانطلاق المسجلة */
+.cue-box{display:grid;gap:8px;margin:10px 0;padding:10px;border:1px dashed var(--line, #c9d6f2);border-radius:14px}
+.cue-box .row{margin:0}

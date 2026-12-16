@@ -126,6 +126,18 @@
           </select>
         </label>
 
+        <div class="cue-box">
+          <div class="row">
+            <button id="btnCueRec" class="btn ghost-d">⏺ تسجيل الإشارة</button>
+            <button id="btnCueMark" class="btn ghost-d" hidden>📍 Partez الآن</button>
+          </div>
+          <div class="row">
+            <button id="btnCuePlay" class="btn ghost-d" disabled>🔊 تجربة الإشارة</button>
+            <button id="btnCueDel" class="btn ghost-d" disabled>🗑 حذف</button>
+          </div>
+          <div id="cueState" class="muted small">لا توجد إشارة مسجلة مسبقا</div>
+        </div>
+
         <div class="cam">
           <video id="video" playsinline muted></video>
           <div id="lineMark" class="finish-line"></div>
@@ -186,6 +198,7 @@
   <script src="js/parser.js"></script>
   <script src="js/camera.js"></script>
   <script src="js/voice.js"></script>
+  <script src="js/startcue.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
