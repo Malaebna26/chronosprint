@@ -147,13 +147,12 @@
   async function importFile(file) {
     if (typeof XLSX === 'undefined') throw new Error('مكتبة Excel غير محملة');
     const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-    let found = [], warns = [];
-    wb.SheetNames.forEach(n => {
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: true });
-      const r = RosterParser.parse(rows);
-      found = found.concat(r.classes); warns = warns.concat(r.warnings);
-    });
-    if (!found.length) { await askAlert('لم نجد تلاميذ في الملف.\nتأكد من وجود عمود "اللقب و الاسم" في الجدول.'); return; }
+    const sheets = wb.SheetNames.map(n => ({
+      name: n,
+      rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: true }),
+    }));
+    const { classes: found, warnings: warns } = RosterParser.parseWorkbook(sheets);
+    if (!found.length) { await askAlert('لم نجد تلاميذ في الملف.\nتأكد من وجود عمود للاسم (اللقب و الاسم، أو اللقب والاسم في عمودين) في الجدول.'); return; }
     found.forEach(nc => {
       const i = classes.findIndex(c => c.name === nc.name);
       if (i >= 0) classes[i] = nc; else classes.push(nc);

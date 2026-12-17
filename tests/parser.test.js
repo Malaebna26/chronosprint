@@ -47,4 +47,52 @@ assert.strictEqual(r.classes[0].students.length, 2);
 r = P.parse([]);
 assert.strictEqual(r.classes.length, 0);
 
+
+// 5) عمود "القسم" داخل الجدول، والاسم في آخر الصف، وترتيب مختلف للأعمدة
+r = P.parse([
+  ['الرقم', 'القسم', 'الجنس', 'اللقب و الاسم'],
+  [1, '1 متوسط1', 'ذكر', 'أحمد علي'],
+  [2, 'قسم 1 متوسط2', 'أنثى', 'فاطمة زهراء'],
+]);
+assert.strictEqual(r.classes.length, 2, 'قسمان من عمود القسم');
+const byName = Object.fromEntries(r.classes.map(c => [c.name, c.students]));
+assert.strictEqual(byName['1 متوسط1'][0].name, 'أحمد علي');
+assert.strictEqual(byName['1 متوسط2'][0].gender, 'أنثى');
+
+// 6) الاسم واللقب في عمودين منفصلين، مع رأس بسطر جديد
+r = P.parse([
+  ['الرقم', 'اللقب', 'الاسم', 'الجنس'],
+  [1, 'بوزيد', 'ياسين', 'ذكر'],
+  [2, 'حمدي', 'ريم', 'أنثى'],
+]);
+assert.strictEqual(r.classes[0].students[0].name, 'بوزيد ياسين');
+assert.strictEqual(r.classes[0].students[1].name, 'حمدي ريم');
+r = P.parse([['اللقب و\nالاسم', 'الرقم'], ['علي كريم', 3]]);
+assert.strictEqual(r.classes[0].students[0].name, 'علي كريم', 'الترويسة بسطر جديد');
+
+// 7) القسم من اسم الورقة عند غياب أي عنوان أو عمود قسم
+r = P.parse([['اللقب و الاسم', 'الرقم'], ['سارة', 1]], '2 متوسط3');
+assert.strictEqual(r.classes[0].name, '2 متوسط3');
+r = P.parse([['اللقب و الاسم', 'الرقم'], ['سارة', 1]], 'Sheet1');
+assert.strictEqual(r.classes[0].name, 'قسم غير مسمّى', 'اسم الورقة العام يُتجاهل');
+
+// 8) كل الأوراق في الملف، وتجميع القسم نفسه من ورقتين
+r = P.parseWorkbook([
+  { name: 'Sheet1', rows: [['اللقب و الاسم', 'القسم'], ['ياسر', '1 متوسط1']] },
+  { name: 'Sheet2', rows: [['اللقب و الاسم', 'القسم'], ['نور', '1 متوسط1'], ['ليث', '2 متوسط1']] },
+]);
+assert.strictEqual(r.classes.length, 2);
+assert.strictEqual(r.classes.find(c => c.name === '1 متوسط1').students.length, 2, 'تجميع القسم من الورقتين');
+
+// 9) قيم الجنس بالإنجليزية والفرنسية، ومعيد بـ oui
+r = P.parse([['Nom et prénom', 'Sexe', 'Redoublant'], ['Ali Ben', 'M', 'oui'], ['Ines Bel', 'F', 'non']]);
+assert.strictEqual(r.classes[0].students[0].gender, 'ذكر');
+assert.strictEqual(r.classes[0].students[1].gender, 'أنثى');
+assert.strictEqual(r.classes[0].students[0].repeat, true);
+assert.strictEqual(r.classes[0].students[1].repeat, false);
+
+// 10) الأرقام الناقصة تُرقّم تلقائيا مع تنبيه
+r = P.parse([['اللقب و الاسم'], ['أ ب'], ['ج د']]);
+assert.deepStrictEqual(r.classes[0].students.map(s => s.num), [1, 2]);
+
 console.log('✔ كل اختبارات المستورد نجحت');
