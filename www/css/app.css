@@ -284,3 +284,15 @@ td.nm{min-width:130px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
 }
+
+/* منصة أول ثلاثة */
+.podium-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.podium-card{border-radius:18px;padding:10px;text-align:center;background:linear-gradient(170deg,#fff,var(--tint));border:1px solid var(--tint-line);box-shadow:var(--shadow)}
+.podium-card.p1{border-top:5px solid #f5b700;transform:translateY(-10px);background:linear-gradient(170deg,#fffbe6,#fff)}
+.podium-card.p2{border-top:5px solid #94a3b8}
+.podium-card.p3{border-top:5px solid #b45309}
+.podium-card img,.podium-card .noimg{width:100%;aspect-ratio:4/3;height:auto;border-radius:12px;object-fit:cover;background:var(--night)}
+.pod-rank{font-weight:800;color:var(--navy);margin-top:8px;font-size:14px}
+.pod-time{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;font-size:22px;font-weight:800;color:var(--navy)}
+.pod-name{font-size:13px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:420px){.pod-time{font-size:17px}.pod-rank{font-size:12px}}

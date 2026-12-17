@@ -38,7 +38,8 @@
   }
   const arrPhoto = new Map();                 // id وصول -> صورة (ذاكرة فقط)
   const athPhoto = new Map();                 // رقم التلميذ (si) -> صورة (ذاكرة فقط)
-  const race = { running: false, start: 0, raf: 0, lastStop: -1e9 };
+  const race = { running: false, start: 0, raf: 0, lastStop: -1e9, count: 0, podium: [] };
+  const PODIUM = 3;   // ينتهي السباق تلقائيا عند وصول أول ثلاثة
 
   const saveSession = () => put(K.session, session);
   const saveSettings = () => put(K.settings, settings);
@@ -336,6 +337,8 @@
     if (!arr) { vibrate(60); toast('لا توجد أزمنة وصول. سجّل الوصول أولا'); return; }
     session.times[si] = arr.t;
     if (arrPhoto.has(arr.id)) athPhoto.set(si, arrPhoto.get(arr.id));
+    const pod = race.podium.find(p => p.id === arr.id);
+    if (pod) { pod.name = classes[session.ci].students[si].name; renderPodium(); }
     session.arrivals = session.arrivals.filter(a => a !== arr);
     session.selected = null;
     saveSession(); renderRace();
@@ -346,6 +349,7 @@
     if (race.running) return;
     if (!Object.values(session.inHeat).some(Boolean)) return toast('حدد التلاميذ المشاركين (✔)');
     race.running = true; race.start = performance.now();
+    race.count = 0; race.podium = []; renderPodium();
     session.arrivals = []; session.selected = null; saveSession();
     setStatus('🏁 السباق جارٍ', 'run');
     beep(1000, 450); vibrate(200);
@@ -441,6 +445,29 @@
     if (photo) arrPhoto.set(a.id, photo);
     flash(); beep(1400, 120); vibrate(120);
     saveSession(); renderArrivals();
+    race.count++;
+    if (race.podium.length < PODIUM) { race.podium.push({ id: a.id, t: a.t, photo: photo || null, name: '' }); renderPodium(); }
+    if (race.count >= PODIUM) {
+      stopRace();
+      toast('وصل أول ثلاثة: انتهى السباق 🏁', 3000);
+    }
+  }
+
+  // منصة أول ثلاثة: لقطة الوصول والزمن لكل واحد، واسم التلميذ عند تعيينه
+  function renderPodium() {
+    const box = $('podium');
+    const medals = ['🥇 الأول', '🥈 الثاني', '🥉 الثالث'];
+    box.hidden = !race.podium.length;
+    const list = $('podiumList'); list.innerHTML = '';
+    race.podium.forEach((p, i) => {
+      const d = document.createElement('div');
+      d.className = 'podium-card p' + (i + 1);
+      d.innerHTML = `${p.photo ? `<img src="${p.photo}" alt="">` : '<div class="noimg">⏱</div>'}
+        <div class="pod-rank">${medals[i]}</div>
+        <div class="pod-time">${p.t.toFixed(2)} s</div>
+        <div class="pod-name">${esc(p.name || '—')}</div>`;
+      list.appendChild(d);
+    });
   }
 
   /* ---------- السجل والتصدير ---------- */
