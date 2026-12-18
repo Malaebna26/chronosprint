@@ -16,3 +16,6 @@ android/keystore.properties
 __pycache__/
 *.pyc
 *.db
+
+# ملفات مضغوطة تحوي أسرار أو نسخ قديمة: لا ترفعها
+*.zip
