@@ -211,15 +211,16 @@
       .sort((a, b) => a.t - b.t);
   }
 
+  // قسم واحد = صفحة A4 واحدة (الطباعة تفرض ذلك في reportDocument)
   function printHtml() {
     const cls = classes[session.ci];
     const rows = reportRows().map(x => `<tr><td>${x.rank}</td><td>${esc(x.s.num)}</td>
       <td>${esc(x.s.name)}${x.s.repeat ? ' (معيد)' : ''}</td><td>${esc(x.s.gender)}</td>
       <td>${esc(x.s.birth)}</td><td>${x.t.toFixed(2)}</td></tr>`).join('');
-    return `<h1>نتائج سباق ${session.distance} م — ${esc(cls.name)}</h1>
+    return `<section class="sheet"><h1>نتائج سباق ${session.distance} م — ${esc(cls.name)}</h1>
       <p>التاريخ: ${new Date().toLocaleDateString('fr-FR')}</p>
       <table><thead><tr><th>الترتيب</th><th>الرقم</th><th>اللقب و الاسم</th><th>الجنس</th><th>الميلاد</th><th>الزمن (ث)</th></tr></thead>
-      <tbody>${rows}</tbody></table>`;
+      <tbody>${rows}</tbody></table></section>`;
   }
 
   // مستند HTML كامل يُحفظ ويُشارك على الهاتف (يُفتح في المتصفح ويُطبع منه)
@@ -228,12 +229,15 @@
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>نتائج السباق</title>
       <style>
-        body{font-family:Arial,sans-serif;margin:18px;color:#000}
-        h1{font-size:20px;margin:0 0 6px}
+        @page{size:A4;margin:10mm}
+        body{font-family:Arial,sans-serif;margin:0;color:#000}
+        .sheet{height:277mm;overflow:hidden;page-break-after:always;break-after:page}
+        .sheet:last-child{page-break-after:auto;break-after:auto}
+        h1{font-size:18px;margin:0 0 4px}
+        p{font-size:12px;margin:0 0 6px}
         table{width:100%;border-collapse:collapse}
-        th,td{border:1px solid #444;padding:6px;font-size:13px;text-align:right}
+        th,td{border:1px solid #444;padding:2px 5px;font-size:11px;line-height:1.3;text-align:right}
         th{background:#eee}
-        @media print{@page{size:A4;margin:12mm}}
       </style></head><body>${printHtml()}</body></html>`;
   }
 
@@ -473,8 +477,13 @@
     rec.results.forEach(r => rows.push([r.rank, r.num, r.name, r.gender, r.birth, Number(r.time.toFixed(2))]));
     const ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [{ wch: 10 }, { wch: 8 }, { wch: 30 }, { wch: 10 }, { wch: 14 }, { wch: 12 }];
+    // طباعة: ورقة A4 عمودية، القسم كله في صفحة واحدة
+    ws['!pageSetup'] = { paperSize: 9, orientation: 'portrait', fitToWidth: 1, fitToHeight: 1 };
+    ws['!margins'] = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'النتائج');
+    // اسم الورقة = اسم القسم (بحد أقصى 31 حرفاً، دون محارف محظورة في Excel)
+    const sheetName = String(rec.className || 'النتائج').replace(/[\\\/?*\[\]:]/g, '').slice(0, 31) || 'النتائج';
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
     saveWorkbook(wb, `results_${rec.distance}m_${rec.date.slice(0, 10)}.xlsx`);
   }
 
