@@ -80,18 +80,23 @@ const StartCue = (() => {
     return URL.createObjectURL(new Blob([u8], { type: m[1] }));
   }
 
+  // الإشارة المدمجة في التطبيق (www/audio/start.mp3): تُستعمل إن لم يسجل المستخدم إشارة خاصة.
+  // العداد يبدأ عند الزمن marker (بالثواني): بداية النغمة الطويلة الأخيرة في الملف.
+  const DEFAULT_CUE = { url: 'audio/start.mp3', mime: 'audio/mpeg', marker: 4.0, builtin: true };
+
   // تشغيل الإشارة؛ onMark تُستدعى لحظة علامة Partez (لتشغيل العداد)
   function play(cue, onMark) {
     stopPlay();
-    const url = toBlobUrl(cue.data);
+    const builtin = !!cue.url;
+    const url = builtin ? cue.url : toBlobUrl(cue.data);
     const a = new Audio(url);
     audio = a;
-    const done = () => { URL.revokeObjectURL(url); if (audio === a) audio = null; };
+    const done = () => { if (!builtin) URL.revokeObjectURL(url); if (audio === a) audio = null; };
     a.onended = done;
     const p = a.play();
     if (onMark) timer = setTimeout(() => { timer = null; onMark(); }, Math.max(0, cue.marker * 1000));
     return Promise.resolve(p).catch(err => { done(); clearTimeout(timer); timer = null; throw err; });
   }
 
-  return { startRecording, markPartez, stopRecording, play, stop: stopPlay, isRecording, isPlaying, MAX_MS };
+  return { startRecording, markPartez, stopRecording, play, stop: stopPlay, isRecording, isPlaying, MAX_MS, DEFAULT_CUE };
 })();

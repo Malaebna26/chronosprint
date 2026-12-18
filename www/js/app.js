@@ -376,13 +376,15 @@
     tick(); renderArrivals();
   }
   /* ---------- إشارة الانطلاق المسجلة مسبقا ---------- */
-  const getCue = () => load('cs.startcue', null);
+  // الإشارة الخاصة بالمستخدم إن سجّلها، وإلا الإشارة المدمجة في التطبيق
+  const getCue = () => load('cs.startcue', null) || StartCue.DEFAULT_CUE;
   function refreshCue() {
     const c = getCue();
-    $('cueState').textContent = c
+    const custom = !!load('cs.startcue', null);
+    $('cueState').textContent = custom
       ? `✔ إشارة محفوظة · العداد يبدأ عند Partez: ${c.marker.toFixed(2)} ث`
-      : 'لا توجد إشارة مسجلة مسبقا';
-    $('btnCuePlay').disabled = !c; $('btnCueDel').disabled = !c;
+      : `🔊 الإشارة المدمجة · العداد يبدأ عند ${c.marker.toFixed(2)} ث`;
+    $('btnCuePlay').disabled = false; $('btnCueDel').disabled = !custom;
   }
   function startBlockReason() {
     if (!session) return 'اختر قسما أولا';
