@@ -4,7 +4,7 @@
  * العتبة تكيّفية: تُقاس ضوضاء المشهد باستمرار، فلا تحتاج معايرة يدوية.
  */
 const FinishCamera = (() => {
-  const DW = 160, DH = 120, STRIP = 6, COOLDOWN_MS = 800;
+  const DW = 160, DH = 120, STRIP = 6, COOLDOWN_MS = 250;   // فاصل أدنى بين وصولين؛ قصير ليلتقط التقارب، وكافٍ لمنع تكرار الكادر الواحد
   const cfg = { lineX: 50, k: 5 };
   const st = {
     stream: null, video: null, ctx: null, canvas: null, raf: 0,

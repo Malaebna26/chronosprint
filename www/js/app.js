@@ -460,7 +460,10 @@
   function registerArrival(now, photo) {
     if (!race.running) return;
     const a = { id: uid(), t: (now - race.start) / 1000 };
+    const prev = session.arrivals[session.arrivals.length - 1];
     session.arrivals.push(a);
+    // وصولان متقاربان جداً: نطلب مراجعة الصور قبل اعتماد الترتيب
+    if (prev && a.t - prev.t < 0.3) toast('وصولان متقاربان جداً: راجع الصور قبل اعتماد الترتيب', 4000);
     if (photo) arrPhoto.set(a.id, photo);
     flash(); beep(1400, 120); vibrate(120);
     saveSession(); renderArrivals();
