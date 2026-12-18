@@ -86,8 +86,8 @@ const StartCue = (() => {
   // الإنجليزية: النغمة الطويلة الأخيرة؛ الفرنسية والعربية: بداية الكلمة الأخيرة (Partez / انطلق).
   const DEFAULT_CUES = {
     en: { url: 'audio/start-en.mp3', mime: 'audio/mpeg', marker: 4.0, builtin: true },
-    fr: { url: 'audio/start-fr.mp3', mime: 'audio/mpeg', marker: 9.6, builtin: true },
-    ar: { url: 'audio/start-ar.mp3', mime: 'audio/mpeg', marker: 11.86, builtin: true },
+    fr: { url: 'audio/start-fr.mp3', mime: 'audio/mpeg', marker: 11.86, builtin: true },
+    ar: { url: 'audio/start-ar.mp3', mime: 'audio/mpeg', marker: 9.6, builtin: true },
   };
 
   // تشغيل الإشارة؛ onMark تُستدعى لحظة علامة Partez (لتشغيل العداد)
