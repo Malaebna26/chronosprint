@@ -80,11 +80,6 @@ jobs:
       - name: اختبارات الواجهة والتشفير والمستورد
         run: npm run test:web
 
-      - name: اختبارات الخادم
-        run: |
-          python3 -m pip install -r server/requirements.txt
-          npm run test:server
-
       - name: نسخ مكتبة Excel المحلية
         run: npm run prepare:vendor
 

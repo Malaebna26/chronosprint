@@ -4,7 +4,6 @@
 
   const $ = id => document.getElementById(id);
   const K = { classes: 'cs.classes.v2', races: 'cs.races.v2', session: 'cs.session.v2', settings: 'cs.settings.v2' };
-  const K_SYNCED = 'cs.synced.v1';
   const DEFAULT_SETTINGS = { distance: 50, lineX: 50, sens: 5, lang: 'fr-FR' };
   // Store: في الوضع المشفر تُحفظ كل البيانات في الذاكرة وتُكتب مشفرة عند كل تغيير
   const Store = { key: null, mem: {}, encrypted: false, chain: Promise.resolve() };
@@ -43,32 +42,6 @@
 
   const saveSession = () => put(K.session, session);
   const saveSettings = () => put(K.settings, settings);
-
-  /* ---------- المزامنة مع خادم المؤسسة ---------- */
-  async function syncPending(manual) {
-    const cfg = settings.sync || {};
-    if (!cfg.url || !cfg.key) { if (manual) toast('أدخل عنوان الخادم والمفتاح أولا'); return; }
-    if (!Security.isSafeSyncUrl(cfg.url)) { if (manual) toast('الرابط يجب أن يبدأ بـ https://'); return; }
-    const base = cfg.url.replace(/\/+$/, '');
-    const synced = new Set(load(K_SYNCED, []));
-    let ok = 0, fail = 0;
-    for (const rec of races) {
-      if (synced.has(rec.id)) continue;
-      try {
-        const r = await fetch(base + '/api/races', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Api-Key': cfg.key },
-          body: JSON.stringify(rec),
-        });
-        if (r.ok) { synced.add(rec.id); ok++; } else fail++;
-      } catch (_) { fail++; break; }
-    }
-    put(K_SYNCED, [...synced]);
-    const msg = fail ? `تمت مزامنة ${ok}، وفشل ${fail} (تحقق من الاتصال والمفتاح)` : `تمت مزامنة ${ok} سباق ✔`;
-    if (manual || ok || fail) toast(msg, 3500);
-    $('syncState').textContent = fail ? '⚠ مزامنة جزئية' : 'آخر مزامنة: ' + new Date().toLocaleTimeString('fr-FR');
-    return { ok, fail };
-  }
 
   /* ---------- نوافذ داخل التطبيق (تعمل في WebView أندرويد) ---------- */
   function dialog({ title = '', message = '', input = false, type = 'text', ok = 'حسنا', cancel = null, placeholder = '' }) {
@@ -129,7 +102,7 @@
     });
 
     const hist = $('history'); hist.innerHTML = '';
-    if (!races.length) hist.innerHTML = '<div class="empty">لم تُحفظ أي سباقات بعد</div>';
+    if (!races.length) hist.innerHTML = '<div class="empty">' + I18n.t('noHistory') + '</div>';
     races.slice(0, 30).forEach((r, i) => {
       const d = document.createElement('div'); d.className = 'hist-item';
       const top = r.results.slice(0, 3).map(x => `${x.rank}. ${esc(x.name)} (${x.time.toFixed(2)})`).join(' · ');
@@ -486,7 +459,6 @@
     if (!rec.results.length) return toast('لا توجد نتائج لحفظها');
     races.unshift(rec); races = races.slice(0, 100); put(K.races, races);
     toast('تم حفظ السباق في السجل ✔');
-    syncPending(false);
   }
 
   function exportRecord(rec) {
@@ -529,14 +501,6 @@
     };
     $('btnTemplate').onclick = downloadTemplate;
     $('btnBack').onclick = leaveRace;
-    $('btnSaveSync').onclick = () => {
-      const url = $('syncUrl').value.trim(), key = $('syncKey').value.trim();
-      if (url && !Security.isSafeSyncUrl(url)) return toast('الرابط يجب أن يبدأ بـ https:// (أو localhost للتجربة)', 4000);
-      if (key && !Security.isPlausibleKey(key)) return toast('المفتاح قصير جدا أو يحتوي محارف غير مسموحة', 4000);
-      settings.sync = { url, key };
-      saveSettings(); toast('تم حفظ إعدادات المزامنة ✔');
-    };
-    $('btnSyncNow').onclick = () => syncPending(true);
 
     $('distance').onchange = e => {
       settings.distance = +e.target.value; saveSettings();
@@ -601,8 +565,8 @@
       if (VoiceCommander.isOn()) { await VoiceCommander.stop(); VoiceCommander.start(settings.lang).catch(err => askAlert(err.message)); }
     };
     VoiceCommander.onState = on => {
-      $('btnVoice').textContent = on ? '🎙 إيقاف الصوت' : '🎙 تشغيل الصوت';
-      $('voiceState').textContent = on ? 'الأوامر الصوتية تعمل: Avant · Prêt · Partez' : 'الأوامر الصوتية متوقفة';
+      $('btnVoice').textContent = I18n.t(on ? 'voiceOnBtn' : 'voiceOffBtn');
+      $('voiceState').textContent = I18n.t(on ? 'voiceOnState' : 'voiceOff');
     };
     VoiceCommander.onError = msg => { $('voiceState').textContent = '⚠ ' + msg; toast(msg, 4500); };
     VoiceCommander.onCommand = cmd => {
@@ -701,8 +665,6 @@
     FinishCamera.setLine(settings.lineX);
     $('sens').value = settings.sens; FinishCamera.setSensitivity(settings.sens);
     $('distance').value = settings.distance; $('lang').value = settings.lang;
-    $('syncUrl').value = (settings.sync || {}).url || '';
-    $('syncKey').value = (settings.sync || {}).key || '';
     refreshLockControls();
     renderHome();
     show('home');
@@ -763,7 +725,7 @@
     if (!Vault.isValidPin(pin)) return askAlert('الرمز يجب أن يكون من 6 إلى 8 أرقام');
     const snapshot = {
       [K.classes]: classes, [K.races]: races, [K.settings]: settings,
-      [K.session]: session, [K_SYNCED]: load(K_SYNCED, []),
+      [K.session]: session,
     };
     Store.key = await Vault.setup(localStorage, pin);
     Store.mem = snapshot; Store.encrypted = true;
@@ -775,7 +737,7 @@
   async function forgotPin() {
     if (!(await askConfirm('سيتم حذف كل البيانات المحفوظة على هذا الهاتف نهائيا (الأقسام والسجل والإعدادات). هل أنت متأكد؟', 'نسيت الرمز'))) return;
     Vault.wipe(localStorage);
-    [K.classes, K.races, K.settings, K.session, K_SYNCED].forEach(k => localStorage.removeItem(k));
+    [K.classes, K.races, K.settings, K.session].forEach(k => localStorage.removeItem(k));
     Store.encrypted = false; Store.key = null; Store.mem = {};
     loadState(); startApp();
     toast('تم حذف البيانات. يمكنك البدء من جديد');
