@@ -501,6 +501,9 @@
     };
     $('btnTemplate').onclick = downloadTemplate;
     $('btnBack').onclick = leaveRace;
+    $('btnSupport').onclick = () => { $('supportModal').hidden = false; };
+    $('supClose').onclick = () => { $('supportModal').hidden = true; };
+    $('supportModal').onclick = e => { if (e.target.id === 'supportModal') $('supportModal').hidden = true; };
 
     $('distance').onchange = e => {
       settings.distance = +e.target.value; saveSettings();

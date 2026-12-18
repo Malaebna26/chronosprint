@@ -22,16 +22,16 @@
 - **الميكروفون**: لالتقاط أوامر الانطلاق الصوتية فقط.
 
 ## 6. التواصل
-البريد الإلكتروني للدعم: **[ضع بريدك هنا]**
+البريد الإلكتروني للدعم: **algeriancitizen14@gmail.com**
 
 ---
 
 # Politique de confidentialité — ChronoSprint
 Dernière mise à jour : 14 décembre 2026
 
-ChronoSprint stoc?e les listes d'élèves importées (nom, sexe, date de naissance, numéro) et les temps de course **uniquement sur votre appareil**. Aucune donnée personnelle n'est envoyée à nos serveurs. Le microphone sert uniquement à reconnaître les commandes de départ ; l'audio n'est ni enregistré ni conservé. La caméra sert uniquement à détecter l'arrivée ; les images restent sur l'appareil. Pour supprimer toutes les données, effacez les données de l'application dans les paramètres du téléphone. Contact : **[votre email]**.
+ChronoSprint stoc?e les listes d'élèves importées (nom, sexe, date de naissance, numéro) et les temps de course **uniquement sur votre appareil**. Aucune donnée personnelle n'est envoyée à nos serveurs. Le microphone sert uniquement à reconnaître les commandes de départ ; l'audio n'est ni enregistré ni conservé. La caméra sert uniquement à détecter l'arrivée ; les images restent sur l'appareil. Pour supprimer toutes les données, effacez les données de l'application dans les paramètres du téléphone. Contact : **algeriancitizen14@gmail.com**.
 
 # Privacy Policy — ChronoSprint
 Last updated: 14 December 2026
 
-ChronoSprint stores imported student lists (name, gender, birth date, number) and race times **only on your device**. No personal data is sent to our servers. The microphone is used only to recognise start commands; audio is not recorded or kept. The camera is used only to detect finish-line crossings; images stay on the device. To delete all data, clear the app's data in your phone settings. Contact: **[your email]**.
+ChronoSprint stores imported student lists (name, gender, birth date, number) and race times **only on your device**. No personal data is sent to our servers. The microphone is used only to recognise start commands; audio is not recorded or kept. The camera is used only to detect finish-line crossings; images stay on the device. To delete all data, clear the app's data in your phone settings. Contact: **algeriancitizen14@gmail.com**.

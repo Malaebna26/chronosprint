@@ -83,7 +83,31 @@
         <button id="btnLockNow" class="btn small ghost-l" data-i18n="lockNow" hidden>قفل الآن</button>
       </div>
     </div>
+
+  <!-- زر الدعم الثابت في الرئيسية -->
+  <button id="btnSupport" class="support-fab" type="button" aria-label="تواصل مع الدعم">💬</button>
   </section>
+
+  <!-- نافذة الدعم -->
+  <div id="supportModal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="supTitle">
+      <h3 id="supTitle" data-i18n="supTitle">تواصل مع الدعم</h3>
+      <div class="support-list">
+        <a class="support-item" href="https://www.facebook.com/share/1brCCLx933/" target="_blank" rel="noopener"><span class="s-ico">f</span><span data-i18n="supFb">فيسبوك</span></a>
+        <a class="support-item" href="https://wa.me/213669759334" target="_blank" rel="noopener"><span class="s-ico">✆</span><span><span data-i18n="supWa">واتساب</span> <bdi dir="ltr">+213 669 759 334</bdi></span></a>
+        <a class="support-item" href="mailto:algeriancitizen14@gmail.com"><span class="s-ico">✉</span><span><span data-i18n="supMail">البريد الإلكتروني</span> <bdi dir="ltr">algeriancitizen14@gmail.com</bdi></span></a>
+      </div>
+      <div class="support-legal">
+        <a href="privacy.html" data-i18n="privacyLink">سياسة الخصوصية</a>
+        <span aria-hidden="true">·</span>
+        <a href="terms.html" data-i18n="termsLink">شروط الاستخدام</a>
+      </div>
+      <div class="row between">
+        <span></span>
+        <button id="supClose" class="btn primary" data-i18n="supClose">إغلاق</button>
+      </div>
+    </div>
+  </div>
 
   <!-- شاشة السباق -->
   <section id="race" class="screen">

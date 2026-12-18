@@ -38,6 +38,18 @@
   --shadow:0 12px 32px rgba(0,0,0,.5);
   color-scheme: dark;
 }
+/* زر الدعم العائم ونافذة التواصل */
+.support-fab{position:fixed;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;
+  width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;font-size:24px;
+  background:linear-gradient(180deg,#ffd23f,var(--gold));color:var(--night);box-shadow:var(--shadow-glow)}
+.support-fab:active{transform:scale(.96)}
+.support-fab:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.support-list{display:grid;gap:10px;margin:12px 0}
+.support-item{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;
+  background:var(--tint);border:1px solid var(--tint-line);color:var(--ink);text-decoration:none;font-weight:700}
+.s-ico{width:36px;height:36px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;flex:0 0 auto;font-weight:800}
+.support-legal{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:14px;margin:8px 0}
+.support-legal a{color:var(--head);font-weight:700}
 /* أزرار تبديل الوضع واللغة داخل الشريط العلوي */
 .top-tools{display:flex;gap:6px;margin-inline-start:auto;flex:0 0 auto}
 .tool-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);
