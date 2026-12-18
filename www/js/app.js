@@ -377,13 +377,17 @@
   }
   /* ---------- إشارة الانطلاق المسجلة مسبقا ---------- */
   // الإشارة الخاصة بالمستخدم إن سجّلها، وإلا الإشارة المدمجة في التطبيق
-  const getCue = () => load('cs.startcue', null) || StartCue.DEFAULT_CUE;
+  // لغة الإشارة المختارة (إنجليزي افتراضياً). الإشارة الخاصة المسجلة تتقدم عليها.
+  const getCueLang = () => { const l = load('cs.cuelang', 'en'); return StartCue.DEFAULT_CUES[l] ? l : 'en'; };
+  const getCue = () => load('cs.startcue', null) || StartCue.DEFAULT_CUES[getCueLang()];
   function refreshCue() {
     const c = getCue();
     const custom = !!load('cs.startcue', null);
+    const lang = getCueLang();
+    document.querySelectorAll('.lang-card').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     $('cueState').textContent = custom
-      ? `✔ إشارة محفوظة · العداد يبدأ عند Partez: ${c.marker.toFixed(2)} ث`
-      : `🔊 الإشارة المدمجة · العداد يبدأ عند ${c.marker.toFixed(2)} ث`;
+      ? `✔ إشارة خاصة محفوظة · العداد يبدأ عند ${c.marker.toFixed(2)} ث`
+      : `🔊 الإشارة المدمجة (${{ en: 'English', fr: 'Français', ar: 'العربية' }[lang]}) · العداد يبدأ عند ${c.marker.toFixed(2)} ث`;
     $('btnCuePlay').disabled = false; $('btnCueDel').disabled = !custom;
   }
   function startBlockReason() {
@@ -567,6 +571,7 @@
     };
     $('btnGo').onclick = beginRace;
     $('btnCueRec').onclick = () => toggleCueRecording();
+    document.querySelectorAll('.lang-card').forEach(b => b.onclick = () => { put('cs.cuelang', b.dataset.lang); refreshCue(); });
     $('btnCueUpload').onclick = () => $('cueFile').click();
     $('cueFile').onchange = e => {
       const f = e.target.files[0]; e.target.value = '';

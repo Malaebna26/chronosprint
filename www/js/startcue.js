@@ -82,7 +82,13 @@ const StartCue = (() => {
 
   // الإشارة المدمجة في التطبيق (www/audio/start.mp3): تُستعمل إن لم يسجل المستخدم إشارة خاصة.
   // العداد يبدأ عند الزمن marker (بالثواني): بداية النغمة الطويلة الأخيرة في الملف.
-  const DEFAULT_CUE = { url: 'audio/start.mp3', mime: 'audio/mpeg', marker: 4.0, builtin: true };
+  // ثلاث إشارات مدمجة حسب اللغة. قيم marker تقديرية من شكل الموجة وتحتاج تأكيداً على الهاتف:
+  // الإنجليزية: النغمة الطويلة الأخيرة؛ الفرنسية والعربية: بداية الكلمة الأخيرة (Partez / انطلق).
+  const DEFAULT_CUES = {
+    en: { url: 'audio/start-en.mp3', mime: 'audio/mpeg', marker: 4.0, builtin: true },
+    fr: { url: 'audio/start-fr.mp3', mime: 'audio/mpeg', marker: 9.6, builtin: true },
+    ar: { url: 'audio/start-ar.mp3', mime: 'audio/mpeg', marker: 11.86, builtin: true },
+  };
 
   // تشغيل الإشارة؛ onMark تُستدعى لحظة علامة Partez (لتشغيل العداد)
   function play(cue, onMark) {
@@ -98,5 +104,5 @@ const StartCue = (() => {
     return Promise.resolve(p).catch(err => { done(); clearTimeout(timer); timer = null; throw err; });
   }
 
-  return { startRecording, markPartez, stopRecording, play, stop: stopPlay, isRecording, isPlaying, MAX_MS, DEFAULT_CUE };
+  return { startRecording, markPartez, stopRecording, play, stop: stopPlay, isRecording, isPlaying, MAX_MS, DEFAULT_CUES };
 })();
