@@ -15,12 +15,20 @@ function findFile(dir, name) {
   return null;
 }
 
-const src = findFile(path.join(__dirname, '..', 'node_modules', 'xlsx'), 'xlsx.full.min.js');
-if (!src) {
-  console.error('✖ لم يُعثر على xlsx.full.min.js داخل node_modules/xlsx. شغّل npm install أولا.');
-  process.exit(1);
-}
+// المكتبات المحلية: تُنسخ إلى www/vendor فلا يحتاج التطبيق إلى أي CDN (سياسة المحتوى تمنعه)
+const LIBS = [
+  { pkg: 'xlsx', file: 'xlsx.full.min.js' },
+  { pkg: 'jspdf', file: 'jspdf.umd.min.js' },
+  { pkg: 'html2canvas', file: 'html2canvas.min.js' },
+];
 const outDir = path.join(__dirname, '..', 'www', 'vendor');
 fs.mkdirSync(outDir, { recursive: true });
-fs.copyFileSync(src, path.join(outDir, 'xlsx.full.min.js'));
-console.log('✔ نُسخت مكتبة Excel إلى www/vendor');
+for (const lib of LIBS) {
+  const src = findFile(path.join(__dirname, '..', 'node_modules', lib.pkg), lib.file);
+  if (!src) {
+    console.error(`✖ لم يُعثر على ${lib.file} داخل node_modules/${lib.pkg}. شغّل npm install أولا.`);
+    process.exit(1);
+  }
+  fs.copyFileSync(src, path.join(outDir, lib.file));
+}
+console.log('✔ نُسخت المكتبات المحلية (Excel وPDF) إلى www/vendor');

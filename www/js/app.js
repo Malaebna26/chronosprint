@@ -223,12 +223,8 @@
       <tbody>${rows}</tbody></table></section>`;
   }
 
-  // مستند HTML كامل يُحفظ ويُشارك على الهاتف (يُفتح في المتصفح ويُطبع منه)
-  function reportDocument() {
-    return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-      <meta name="viewport" content="width=device-width,initial-scale=1">
-      <title>نتائج السباق</title>
-      <style>
+  // تنسيق التقرير (يُستعمل للمعاينة المطبوعة وملف PDF معاً)
+  const REPORT_CSS = `
         @page{size:A4;margin:10mm}
         body{font-family:Arial,sans-serif;margin:0;color:#000}
         .sheet{height:277mm;overflow:hidden;page-break-after:always;break-after:page}
@@ -238,7 +234,53 @@
         table{width:100%;border-collapse:collapse}
         th,td{border:1px solid #444;padding:2px 5px;font-size:11px;line-height:1.3;text-align:right}
         th{background:#eee}
-      </style></head><body>${printHtml()}</body></html>`;
+`;
+
+  // مستند HTML كامل يُحفظ ويُشارك على الهاتف (يُفتح في المتصفح ويُطبع منه)
+  function reportDocument() {
+    return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>نتائج السباق</title>
+      <style>${REPORT_CSS}</style></head><body>${printHtml()}</body></html>`;
+  }
+
+  // PDF: صفحة A4 لكل قسم، تُرسم بالمتصفح (فيدعم العربية) ثم تُحفظ
+  async function exportPdf() {
+    if (!session || !classes[session.ci]) return toast('لا يوجد قسم مفتوح');
+    if (!Object.keys(session.times).length) return toast('لا توجد أزمنة لتصديرها');
+    const host = document.createElement('div');
+    host.setAttribute('dir', 'rtl');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#000;font-family:Arial,sans-serif';
+    host.innerHTML = `<style>${REPORT_CSS}</style>${printHtml()}`;
+    document.body.appendChild(host);
+    try {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const sheets = host.querySelectorAll('.sheet');
+      for (let i = 0; i < sheets.length; i++) {
+        if (i) pdf.addPage('a4', 'portrait');
+        const canvas = await html2canvas(sheets[i], { scale: 2, backgroundColor: '#ffffff' });
+        const h = Math.min(297, canvas.height * 210 / canvas.width);
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, h);
+      }
+      const d = new Date().toISOString().slice(0, 10);
+      await savePdf(pdf, `chronosprint_${session.distance}m_${d}.pdf`);
+    } catch (e) { await askAlert('تعذر إنشاء ملف PDF: ' + (e.message || e)); }
+    finally { host.remove(); }
+  }
+
+  // على الهاتف: حفظ مؤقت ثم مشاركة، وفي المتصفح: تنزيل مباشر
+  async function savePdf(pdf, filename) {
+    const cap = window.Capacitor;
+    const P = cap && cap.Plugins;
+    if (cap && cap.isNativePlatform && cap.isNativePlatform() && P && P.Filesystem && P.Share) {
+      const uri = pdf.output('datauristring');
+      const data = uri.slice(uri.indexOf(',') + 1);
+      const r = await P.Filesystem.writeFile({ path: filename, data, directory: 'CACHE', recursive: true });
+      await P.Share.share({ title: filename, url: r.uri, dialogTitle: 'مشاركة التقرير' });
+    } else {
+      pdf.save(filename);
+    }
   }
 
   // على الهاتف: window.print() لا يعمل داخل التطبيق، فنحفظ التقرير ونشاركه
@@ -630,6 +672,7 @@
       saveSession(); renderRace();
     };
     $('filter').onchange = e => { session.filter = e.target.value; saveSession(); renderRace(); };
+    $('btnPdf').onclick = exportPdf;
     $('btnPrint').onclick = async () => {
       if (!Object.keys(session.times).length) return toast('لا توجد أزمنة للطباعة بعد');
       try {

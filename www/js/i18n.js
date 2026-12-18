@@ -61,6 +61,7 @@
     supMail:      { ar: 'البريد الإلكتروني', fr: 'E-mail' },
     privacyLink:  { ar: 'سياسة الخصوصية', fr: 'Confidentialité' },
     termsLink:    { ar: 'شروط الاستخدام', fr: "Conditions d'utilisation" },
+    pdfBtn:       { ar: '📄 تقرير PDF', fr: '📄 Rapport PDF' },
     supClose:     { ar: 'إغلاق', fr: 'Fermer' },
     themeDay:     { ar: '☀️ نهاري', fr: '☀️ Jour' },
     themeNight:   { ar: '🌙 ليلي', fr: '🌙 Nuit' },
