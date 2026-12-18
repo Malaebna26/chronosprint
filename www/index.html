@@ -149,9 +149,18 @@
 
         <div class="cue-box">
           <div class="cue-langs" role="group" aria-label="لغة إشارة الانطلاق">
-            <button class="lang-card" type="button" data-lang="en" aria-pressed="false"><b>English</b><small>Avant · Prêt · Partez</small></button>
-            <button class="lang-card" type="button" data-lang="fr" aria-pressed="false"><b>Français</b><small>Avant · Prêt · Partez</small></button>
-            <button class="lang-card" type="button" data-lang="ar" aria-pressed="false"><b>العربية</b><small>على علاماتكم · جاهز · انطلق</small></button>
+            <div class="lang-card" data-lang="en">
+              <button class="lang-pick" type="button" data-lang="en" aria-pressed="false"><b>English</b><small>Avant · Prêt · Partez</small></button>
+              <button class="lang-play" type="button" data-play="en" aria-label="تجربة الإشارة الإنجليزية">▶</button>
+            </div>
+            <div class="lang-card" data-lang="fr">
+              <button class="lang-pick" type="button" data-lang="fr" aria-pressed="false"><b>Français</b><small>Avant · Prêt · Partez</small></button>
+              <button class="lang-play" type="button" data-play="fr" aria-label="تجربة الإشارة الفرنسية">▶</button>
+            </div>
+            <div class="lang-card" data-lang="ar">
+              <button class="lang-pick" type="button" data-lang="ar" aria-pressed="false"><b>العربية</b><small>على علاماتكم · جاهز · انطلق</small></button>
+              <button class="lang-play" type="button" data-play="ar" aria-label="تجربة الإشارة العربية">▶</button>
+            </div>
           </div>
           <div class="row">
             <button id="btnCueRec" class="btn ghost-d" data-i18n="cueRec">⏺ تسجيل الإشارة</button>

@@ -384,7 +384,11 @@
     const c = getCue();
     const custom = !!load('cs.startcue', null);
     const lang = getCueLang();
-    document.querySelectorAll('.lang-card').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    document.querySelectorAll('.lang-card').forEach(card => {
+      const on = card.dataset.lang === lang;
+      card.classList.toggle('on', on);
+      card.querySelector('.lang-pick').setAttribute('aria-pressed', String(on));
+    });
     $('cueState').textContent = custom
       ? `✔ إشارة خاصة محفوظة · العداد يبدأ عند ${c.marker.toFixed(2)} ث`
       : `🔊 الإشارة المدمجة (${{ en: 'English', fr: 'Français', ar: 'العربية' }[lang]}) · العداد يبدأ عند ${c.marker.toFixed(2)} ث`;
@@ -571,7 +575,12 @@
     };
     $('btnGo').onclick = beginRace;
     $('btnCueRec').onclick = () => toggleCueRecording();
-    document.querySelectorAll('.lang-card').forEach(b => b.onclick = () => { put('cs.cuelang', b.dataset.lang); refreshCue(); });
+    document.querySelectorAll('.lang-pick').forEach(b => b.onclick = () => { put('cs.cuelang', b.dataset.lang); refreshCue(); });
+    // معاينة كل لغة بزرها الخاص، بالإشارة المدمجة لتلك اللغة نفسها
+    document.querySelectorAll('.lang-play').forEach(b => b.onclick = () => {
+      const cue = StartCue.DEFAULT_CUES[b.dataset.play];
+      if (cue) StartCue.play(cue, null).catch(err => askAlert('تعذر تشغيل الإشارة: ' + (err.message || err)));
+    });
     $('btnCueUpload').onclick = () => $('cueFile').click();
     $('cueFile').onchange = e => {
       const f = e.target.files[0]; e.target.value = '';

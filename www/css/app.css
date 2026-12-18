@@ -40,12 +40,17 @@
 }
 /* اختيار لغة إشارة الانطلاق */
 .cue-langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.lang-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;
-  background:var(--card);border:1.5px solid var(--tint-line);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
-.lang-card b{font-size:14px}
-.lang-card small{font-size:11px;color:var(--mut);text-align:center}
-.lang-card[aria-pressed="true"]{border-color:var(--gold);background:var(--tint);box-shadow:0 0 0 2px rgba(245,183,0,.35)}
-.lang-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lang-card{display:flex;flex-direction:column;border-radius:14px;background:var(--card);
+  border:1.5px solid var(--tint-line);min-width:0;overflow:hidden}
+.lang-card.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,183,0,.35)}
+.lang-pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 6px;background:none;border:0;
+  color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.lang-pick b{font-size:14px}
+.lang-pick small{font-size:11px;color:var(--mut);text-align:center}
+.lang-card.on .lang-pick{background:var(--tint)}
+.lang-play{border:0;border-top:1px solid var(--tint-line);background:var(--tint);color:var(--head);font:inherit;font-weight:800;
+  padding:6px;cursor:pointer}
+.lang-pick:focus-visible,.lang-play:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 /* زر الدعم العائم ونافذة التواصل */
 .support-fab{position:fixed;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;
   width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;font-size:24px;
