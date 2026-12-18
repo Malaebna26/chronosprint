@@ -46,18 +46,9 @@ jobs:
             echo "ARTIFACT_NAME=chronosprint-release" >> "$GITHUB_ENV"
             echo "مفتاح الإصدار من الأسرار"
           else
-            # مفتاح تجريبي عشوائي يُحذف مع خادم البناء: صالح للتجربة فقط وليس للنشر
-            PW=$(openssl rand -base64 36 | tr -dc 'A-Za-z0-9' | head -c 32)
-            echo "::add-mask::$PW"
-            keytool -genkeypair -alias test -keyalg RSA -keysize 2048 -validity 3650 \
-              -keystore "$RUNNER_TEMP/test.jks" -storepass "$PW" -keypass "$PW" \
-              -dname "CN=ChronoSprint TEST, O=ChronoSprint, C=DZ" -noprompt
-            echo "KS_B64=$(base64 -w0 "$RUNNER_TEMP/test.jks")" >> "$GITHUB_ENV"
-            echo "KS_PASS=$PW" >> "$GITHUB_ENV"
-            echo "KS_ALIAS=test" >> "$GITHUB_ENV"
-            echo "KEY_PASS=$PW" >> "$GITHUB_ENV"
-            echo "ARTIFACT_NAME=chronosprint-TEST-not-for-play" >> "$GITHUB_ENV"
-            echo "::warning::لم تُضبط أسرار التوقيع: البناء بمفتاح تجريبي للتجربة فقط"
+            # لا يُنشأ مفتاح عشوائي أبداً: بدون أسرار التوقيع يتوقف البناء
+            echo "::error::أسرار التوقيع الأربعة غير مضبوطة (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD). أُوقف البناء."
+            exit 1
           fi
 
       - uses: actions/setup-node@v4
